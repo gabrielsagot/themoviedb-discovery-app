@@ -1,0 +1,8 @@
+/* Shared caption style for genre rating widgets */
+.genre-rating-caption {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
