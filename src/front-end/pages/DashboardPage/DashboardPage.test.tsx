@@ -252,5 +252,22 @@ describe('DashboardPage', () => {
     expect(
       screen.getByRole('combobox', { name: 'Périmètre des données' }),
     ).toBeTruthy();
+
+    // Act: use a caller-provided non-empty datasets list.
+    rerender(
+      <DashboardPage
+        datasets={[
+          {
+            id: 'custom-one',
+            label: 'Jeu personnalisé',
+            data: partialGenresData,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText('10')).toBeTruthy();
+    expect(
+      screen.queryByRole('combobox', { name: 'Périmètre des données' }),
+    ).toBeNull();
   });
 });
