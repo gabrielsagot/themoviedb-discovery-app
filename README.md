@@ -184,6 +184,7 @@ Les widgets sont dans `src/front-end/components/`, chacun avec son composant, so
 | « Genres représentés »      | `GenresCountWidget/GenresCountWidget.tsx`                   | Le nombre de genres distincts représentés dans le catalogue, avec la mention « Diversité du catalogue ».                        |
 | « Genre dominant »          | `DominantGenreWidget/DominantGenreWidget.tsx`               | Le genre qui apparaît dans le plus de films, avec son nombre de films.                                                          |
 | « Meilleure note »          | `BestRatedGenreWidget/BestRatedGenreWidget.tsx`             | Le genre à la meilleure note moyenne simple, avec cette note sur 10.                                                            |
+| « Meilleure note pondérée » | `BestWeightedGenreWidget/BestWeightedGenreWidget.tsx`       | Le genre à la meilleure note pondérée, avec cette note sur 10.                                                                  |
 
 Tous les widgets s'appuient sur `WidgetCard`, la carte commune : un titre (`h3`), puis le contenu du widget, ou un message ou un espace réservé quand il n'y en a pas. Elle gère les quatre états :
 
@@ -220,6 +221,23 @@ Questions ouvertes, à trancher avant d'utiliser des données réelles :
 - comment départager deux films au même ROI ?
 - faut-il écarter les films pas encore sortis, dont les recettes sont incomplètes ?
 - **les recettes de 0 sont-elles retenues ?** L'exemple « -100 % ROI » de DASHBOARD-20 correspond à des recettes de 0 (un film qui n'a rien rapporté), alors que l'éligibilité proposée ci-dessus les exclut puisque le modèle de données traite 0 comme inconnu : les deux ne peuvent pas être vrais en même temps, et il faut trancher.
+
+### La note pondérée du widget « Meilleure note pondérée » (règle à valider)
+
+> **Statut : proposition, non validée.** Le ticket DASHBOARD-24 demande que la formule de pondération, ses paramètres et l'éligibilité des genres soient **validés et documentés avant l'intégration réelle**, et qu'aucune formule ne soit déduite de la capture de la maquette. L'exemple « Animation — 7,68 / 10 » des histoires n'est qu'une valeur de démonstration.
+
+**Ce qui est établi : le contrat du widget.** `BestWeightedGenreWidget` partage avec `BestRatedGenreWidget` le composant `GenreRatingWidget` : il reçoit `genreName`, `weightedRating` (sur 10) et `status` (`ready`, `loading` ou `error`). Il affiche le libellé « Meilleure note pondérée », le nom du genre et la note avec deux décimales, la virgule française et l'échelle `/ 10` (lue « sur 10 » par les technologies d'assistance). Il n'applique aucune pondération arbitraire en interne : une valeur absente (`null`, `undefined`), non numérique (`NaN`, infinie) ou hors de `[0, 10]` donne « Aucune donnée disponible », tandis qu'une vraie note pondérée de `0` est affichée `0,00 / 10`.
+
+**Ce qui reste à valider : la formule et l'éligibilité.** Deux options classiques doivent être arbitrées avant de brancher les données réelles :
+
+- **moyenne bayésienne** (style IMDb/TMDB) par genre : $\text{WR} = \frac{v}{v + m} \times R + \frac{m}{v + m} \times C$, où $R$ est la moyenne du genre, $v$ le total de votes des films du genre, $C$ la moyenne globale du catalogue et $m$ un seuil minimal de votes à fixer ;
+- **moyenne pondérée directe par les votes** : $\frac{\sum (\text{vote\_average} \times \text{vote\_count})}{\sum \text{vote\_count}}$ sur les films éligibles du genre.
+
+Questions ouvertes à trancher avant l'intégration aux données réelles :
+
+- quelle formule retenir (bayésienne avec paramètre `m` ou pondérée directe par `vote_count`), et quelle valeur pour `m` le cas échéant ?
+- quel seuil minimal d'éligibilité par genre (nombre minimal de films notés ou volume minimal de votes) pour éviter qu'un genre représenté par un seul film très voté ne domine artificiellement ?
+- comment traiter les films sans votes (`vote_count = 0` ou `null`, `vote_average = null`) et comment départager d'éventuels ex æquo ?
 
 ## Vérifications
 

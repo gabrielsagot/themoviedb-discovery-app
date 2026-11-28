@@ -1,7 +1,5 @@
-import WidgetCard from '../WidgetCard/WidgetCard';
+import GenreRatingWidget from '../GenreRatingWidget/GenreRatingWidget';
 import type { WidgetDataStatus } from '../WidgetCard/WidgetCard';
-import WidgetName from '../WidgetName/WidgetName';
-import WidgetValue from '../WidgetValue/WidgetValue';
 import './BestRatedGenreWidget.css';
 
 export interface BestRatedGenreWidgetProps {
@@ -31,13 +29,6 @@ export interface BestRatedGenreWidgetProps {
   status?: WidgetDataStatus;
 }
 
-// French writes the decimal comma, and the widget always shows two decimals:
-// 7,41, and 8,00 rather than 8.
-const ratingFormat = new Intl.NumberFormat('fr-FR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 /**
  * The "Meilleure note" widget of the dashboard: the genre with the best
  * average rating, with that average out of 10. The average is a simple one,
@@ -49,30 +40,14 @@ export default function BestRatedGenreWidget({
   average,
   status = 'ready',
 }: BestRatedGenreWidgetProps) {
-  const label = 'Meilleure note';
-  const name = typeof genreName === 'string' ? genreName.trim() : '';
-  // NaN and the infinities fail the range comparison, so they are rejected too.
-  const hasAverage =
-    typeof average === 'number' && average >= 0 && average <= 10;
-
-  if (status !== 'ready') {
-    return <WidgetCard label={label} status={status} />;
-  }
-  if (name === '' || !hasAverage) {
-    return <WidgetCard label={label} status="empty" />;
-  }
-
   return (
-    <WidgetCard label={label}>
-      <WidgetName>{name}</WidgetName>
-      <WidgetValue
-        value={ratingFormat.format(average)}
-        unit="/ 10"
-        unitLabel="sur 10"
-      />
-      <p className="best-rated-genre-caption">
-        Moyenne simple, non pondérée par les votes
-      </p>
-    </WidgetCard>
+    <GenreRatingWidget
+      label="Meilleure note"
+      genreName={genreName}
+      rating={average}
+      caption="Moyenne simple, non pondérée par les votes"
+      captionClassName="best-rated-genre-caption"
+      status={status}
+    />
   );
 }
